@@ -12,7 +12,7 @@
 - **Entornos Linux completos en Android:** Levanta distros completas con gestor de paquetes nativo (`apt`, `apk`, etc.) sin root.
 - **Laboratorios de seguridad:** Ejecuta herramientas que requieren glibc completa (Kali, Debian) sin adaptaciones adicionales.
 - **Desarrollo multiplataforma:** Prueba código en entornos Linux reales sin salir de Termux.
-- **Integración con X11:** Compatible con `i-HakLab Xwayland` para entorno gráfico dentro de la distro.
+- **Integración con X11:** Compatible con `i-HakLab desktop` (Termux:X11) para entorno gráfico dentro de la distro.
 
 ## Instalación en Termux (i-HakLab)
 

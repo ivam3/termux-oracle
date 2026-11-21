@@ -88,7 +88,8 @@ apt install ./ruta/al/archivo/i-haklab_example_all.deb
 Para mantenerse en la versión más reciente publicada en el repositorio configurado:
 
 ```bash
-apt update i-haklab
+pkg update
+pkg upgrade i-haklab
 ```
 
 ---
@@ -117,7 +118,7 @@ i-Haklab [OPTION]... [ARG]
 
 > Nota de escritura: en las fuentes aparecen variantes como `i-HakLab`, `i-Haklab` e `i-haklab`. El comando mostrado por la ayuda es `i-Haklab`/`i-HakLab`; el paquete APT se instala como `i-haklab`.
 
-> Nota de versión recuperada del respaldo: la opción antigua `QG` — Quick Guides — ya no aparece en el comando `show` de la ayuda v3.12; el material educativo queda concentrado en `show books`, `show tutorials` y manuales renderizados con herramientas como `glow`.
+> Nota de versión: en la ayuda actual (v3.13) la opción antigua `QG` — Quick Guides — ya no aparece en `show`; el material educativo queda concentrado en `show books`, `show tutorials` y manuales renderizados con herramientas como `glow`. Las entradas `weechat`, `payvid`, `fakeID` y `Xwayland` tampoco forman parte del flujo actual: el chat IRC se retiró, `payvid` ya no se documenta y el escritorio se inicia con `i-HakLab desktop`.
 
 ---
 
@@ -169,7 +170,7 @@ Estos archivos se encuentran en `$PATH` (mediante `~/.local/bin` antepuesto en `
 | `banner/` | Banners ASCII mostrados al iniciar sesión (`Ivam3`, `fixer`, `map`, `thanks`, `k-boom`, `IbyC`, `i-Haklab`) |
 | `shodan/usrpasswd.txt` | Credenciales para Shodan |
 | `shodan/query` | Consultas de Shodan |
-| `Tools/Readme/` | Documentación individual de cada herramienta en formato Markdown (190+ archivos) |
+| `Tools/Readme/` | Documentación individual de cada herramienta en formato Markdown (241 archivos) |
 | `Tools/listoftools` | Lista maestra de todas las herramientas disponibles en la suite |
 | `Tools/listofpkg2conf` | Lista de paquetes que activan configuración post-instalación mediante `pkg2conf` |
 
@@ -242,15 +243,14 @@ i-HakLab incluye **Veno File Manager** como gestor de archivos web usado por `i-
 
 ## 8. Soporte, comunidad y recursos
 
-- Chat IRC desde i-HakLab:
-
-```bash
-i-HakLab weechat
-```
-
+- YouTube: `https://www.youtube.com/ivam3bycinderella`
+- Telegram: `https://t.me/ivam3bycinderella`
+- WhatsApp: `https://whatsapp.com/channel/0029VaM2Qbd9MF8wiloJx510`
+- Instagram: `https://instagram.com/_ivam3`
+- TikTok: `https://www.tiktok.com/@ivam3bycinderella`
+- Spotify: `https://open.spotify.com/show/2VFhDOc39I4UaHdTMUd9az`
 - Grupo de Telegram de soporte: `https://t.me/Ivam3by_Cinderella`
 - Canal/recursos oficiales de la comunidad: `https://ivam3.github.io/#/redes`
-- YouTube: `https://www.youtube.com/c/Ivam3byCinderella`
 - GitHub del autor: `https://github.com/ivam3`
 - DeepWiki del proyecto i-HakLab: `https://deepwiki.com/ivam3/i-HakLab`
 
@@ -274,9 +274,8 @@ i-HakLab weechat
 | `i-HakLab show` | `books` | Muestra libros disponibles para descargar. |
 | `i-HakLab show` | `tutorials` | Muestra tutoriales disponibles. |
 | `i-HakLab speedtest` | — | Ejecuta una prueba de velocidad de red. |
+| `i-HakLab desktop` | — | Inicia el escritorio X11 configurado por i-HakLab (XFCE/Fluxbox, según la instalación). |
 | `i-HakLab version` | — | Muestra la versión instalada. |
-| `i-HakLab weechat` | — | Conecta al chat IRC Ivam3byCinderella. |
-| `i-HakLab Xwayland` | — | Ejecuta X server sobre Termux Wayland con XFCE4 como window manager. |
 
 ### Ejemplos rápidos
 
@@ -291,6 +290,7 @@ i-HakLab show alltools
 i-HakLab show instatools
 i-HakLab show books
 i-HakLab show tutorials
+i-HakLab desktop
 ```
 
 ---
@@ -301,21 +301,19 @@ i-HakLab show tutorials
 |---|---:|---|
 | `i-HakLab apkactivity` | `<ruta_apk>` | Obtiene la actividad principal de un archivo APK. |
 | `i-HakLab androforensic` | `secretCodes\|airscope\|dumpsys\|extract <target>` | Extrae información de dispositivos Android vía ADB. |
-| `i-HakLab backup` | `create\|restore` | Crea o restaura respaldos de Termux. |
+| `i-HakLab backup` | `create in\|ex` / `restore <archivo>` | Crea respaldos en almacenamiento interno/externo o restaura un archivo `.tar.gz`. |
 | `i-HakLab binchecker` | — | Obtiene información sobre BINs — CC/DC. |
 | `i-HakLab bruteforce` | `ftp\|mail\|ssh\|telnet` | Automatiza fuerza bruta contra servicios autorizados/laboratorio. |
 | `i-HakLab chatAI` | `--help` / `-h` | Conecta con OpenAI API para interactuar con ChatGPT-3 desde CLI. |
 | `i-HakLab ESmsg` | `encode\|decode` | Codifica o decodifica mensajes secretos en archivo ASCII. |
-| `i-HakLab fakeID` | `<opciones+args>` | Crea una identidad ficticia con email y teléfono real. |
-| `i-HakLab tunnel` | `<puerto+subdominio>` | Inicia cliente SSH para solicitar TCP port forwarding. |
+| `i-HakLab tunnel` | `-p <puerto> -s <subdominio>` | Crea un túnel TCP local (localtunnel) para exponer un puerto de Termux. |
 | `i-HakLab txt2media` | `-t|-f ... -o ... [-v voz] [-r vel.] | --video ... --audio ...` | Convierte texto en audio (Edge-TTS) e incrusta audio en video (ffmpeg). Ver `herramientas/txt2media.md`. |
 | `i-HakLab handler` | `<archivo.rc>` | Inicia handler en `msfconsole` con configuración previa. |
 | `i-HakLab msf` | `dirscan\|embed\|payapk\|payexe\|paypdf\|shodan` | Automatizaciones de Metasploit. |
 | `i-HakLab ngroklink` | — | Muestra el enlace actual de ngrok. |
 | `i-HakLab ngrokssh` | `<puerto+protocolo+archivo>` | Conecta con servidores ngrok vía protocolo SSH. |
-| `i-HakLab payvid` | — | Oculta una reverse shell dentro de un video explotando Linux OS. |
 | `i-HakLab phonescan` | `<número>` | Escanea información de un número telefónico. |
-| `i-HakLab qemufy` | `<archivo.zip\|rm>` | Convierte OVAs y ejecuta máquinas virtuales QEMU en Termux sin root. |
+| `i-HakLab qemufy` | `<archivo.zip\|rm [imagen]>` | Convierte OVAs y ejecuta o elimina máquinas virtuales QEMU en Termux sin root. |
 | `i-HakLab servers4test` | — | Inicializa aplicaciones web deliberadamente inseguras para pentesting. |
 | `i-HakLab 4share` | `<server-name>` | Inicializa servidor web para compartir archivos remotamente y de forma segura. |
 | `i-HakLab usbtest` | `<ruta_dispositivo>` | Prueba dispositivos USB conectados vía OTG. |
@@ -386,6 +384,7 @@ Estos comandos no requieren el prefijo `i-HakLab`; se ejecutan directamente en l
 | Comando | Función |
 |---|---|
 | `apt` | Instala, elimina y configura paquetes/herramientas/frameworks. |
+| `ai` | Abre el menú de asistentes de IA y herramientas de desarrollo instaladas. |
 | `adminfiles` | Copia archivos desde almacenamiento interno/externo al directorio de Termux. |
 | `bat` | Alternativa a `cat` con resaltado de texto. |
 | `cam-float` | Ventana flotante `mpv` para la cámara USB. Ver `herramientas/obs-studio.md`. |
@@ -401,6 +400,7 @@ Estos comandos no requieren el prefijo `i-HakLab`; se ejecutan directamente en l
 | `lock` | Bloquea la pantalla de Termux. |
 | `mypip` | Muestra la IP pública. |
 | `net-traffic-scan` | Monitor de tráfico TCP/UDP sin root (bypass `/proc/net` vía `adb shell`). Requiere depuración inalámbrica emparejada. Ver `herramientas/net-traffic-scan.md`. |
+| `nls` | Lista archivos y directorios con numeración y formato legible. |
 | `openvpn` | Abre la aplicación Android de OpenVPN. |
 | `omf` | Cambia tema de Oh My Fish. |
 | `phantom-ps` | Cambia el límite de procesos fantasma a `2147483647`. Requiere división de pantalla/opciones de desarrollador según la ayuda. |
@@ -414,6 +414,7 @@ Estos comandos no requieren el prefijo `i-HakLab`; se ejecutan directamente en l
 | `serverphp` | Inicializa servidor PHP. |
 | `sudo` | Ejecuta comandos o inicia entorno como falso root. |
 | `telegram` | Abre la aplicación Android de Telegram. |
+| `ttyd` | Comparte una terminal por navegador web (útil para acceso remoto en LAN). |
 | `traductor` | Inicia traductor de línea de comandos. |
 | `walkie-tg` | Puente Walkie ↔ Telegram: reenvía mensajes del canal a un bot de Telegram y viceversa. Ver `herramientas/walkie-tg.md`. |
 | `yazi` | Gestor de archivos en terminal. |
@@ -462,21 +463,23 @@ i-HakLab pd alpine X11
 
 Ejecuta distribuciones Linux en modo CLI o con entorno gráfico usando `X11`.
 
-### Escritorio gráfico con Termux Wayland
+### Escritorio gráfico con Termux:X11
 
 ```bash
-apt install termux-desktop-xfce
-i-HakLab Xwayland
+pkg install termux-desktop-xfce
+i-HakLab desktop
 ```
 
-Levanta XFCE4 como window manager sobre Termux Wayland.
+Inicia el escritorio X11 configurado por i-HakLab. Para Termux:X11 también
+puedes instalar `termux-desktop-xfce` y abrir la app **Termux:X11** antes de
+ejecutar el comando.
 
 ### Cámaras para OBS Studio
 
 i-HakLab integra la cámara del teléfono y, opcionalmente, una cámara UVC por USB como fuentes MJPEG locales para OBS Studio. La vía recomendada es `phone-cam`; no requiere la app *USB Camera*.
 
 ```bash
-apt install obs-studio          # preconf + pkg2conf automáticos
+pkg install obs-studio          # preconf + pkg2conf automáticos
 phone-cam --list
 phone-cam back                  # cámara trasera -> http://127.0.0.1:9001/video
 phone-cam front                 # cámara frontal -> http://127.0.0.1:9001/video
@@ -506,7 +509,7 @@ i-HakLab show alltools
 i-HakLab show instatools
 ```
 
-El README menciona más de 100 herramientas/frameworks disponibles desde el ecosistema y el repositorio `ivam3/termux-packages`.
+El README y `i-HakLab show alltools` listan **189 herramientas/frameworks** disponibles desde el ecosistema y el repositorio `ivam3/termux-packages`.
 
 ### Red e IP
 
@@ -558,7 +561,7 @@ El README indica que i-HakLab configura varias herramientas instaladas mediante 
 
 ## 13. Arsenal de herramientas incluidas y clasificación técnica
 
-i-HakLab no solo expone comandos de automatización, también funciona como un **arsenal curado** con manuales y guías de más de 100 herramientas/frameworks integrados en Termux.
+i-HakLab no solo expone comandos de automatización, también funciona como un **arsenal curado** con manuales y guías de **189 herramientas/frameworks** integrados en Termux. La lista exacta se genera con `i-HakLab show alltools`.
 
 ### Inteligencia Artificial y asistencia autónoma
 
@@ -1009,7 +1012,7 @@ Credenciales y datos relevantes observados en los scripts/configuración incluid
 | Necesidad | Comandos principales |
 |---|---|
 | Ver ayuda | `i-HakLab help`, `man i-Haklab` |
-| Actualizar entorno | `i-HakLab aptup`, `apt update i-haklab` |
+| Actualizar entorno | `i-HakLab aptup`, `pkg update`, `pkg upgrade i-haklab` |
 | Cambiar shell | `i-HakLab setshell` |
 | Personalizar usuario/banner | `i-HakLab setuser`, `i-HakLab setbanner` |
 | Consultar herramientas | `i-HakLab about <tool>`, `i-HakLab show alltools`, `i-HakLab show instatools` |
@@ -1019,9 +1022,9 @@ Credenciales y datos relevantes observados en los scripts/configuración incluid
 | Túneles/compartir archivos | `i-HakLab tunnel ...`, `i-HakLab 4share ...`, `i-HakLab ngrokssh ...` |
 | Laboratorio vulnerable | `i-HakLab servers4test` |
 | VM sin root | `i-HakLab qemufy ...` |
-| Escritorio gráfico | `i-HakLab Xwayland` |
-| Cámaras para OBS | `apt install obs-studio`, `phone-cam back`, `cam-usb` |
-| Backup | `i-HakLab backup create`, `i-HakLab backup restore` |
+| Escritorio gráfico | `i-HakLab desktop` |
+| Cámaras para OBS | `pkg install obs-studio`, `phone-cam back`, `cam-usb` |
+| Backup | `i-HakLab backup create in\|ex`, `i-HakLab backup restore <archivo>` |
 | Limpieza/fixes | `fixer`, `rmcache`, `phantom-ps` |
 
 ---

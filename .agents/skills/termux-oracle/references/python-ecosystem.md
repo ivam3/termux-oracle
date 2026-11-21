@@ -15,6 +15,8 @@ Muchos paquetes Python no tienen wheels para ARM64 Android. Pip intenta compilar
 | `Pillow` | `pkg install libjpeg-turbo libpng` |
 | `numpy`/`scipy`/`pandas` | `pkg install fftw libandroid-support` |
 
+> Para `numpy`/`scipy`/`pandas` **no compiles**: usa los precompilados de la sección siguiente. Esta tabla solo aplica si de verdad necesitas pasar por pip.
+
 Dependencias de compilación esenciales:
 ```bash
 pkg install clang make python-aptsources libjpeg-turbo
@@ -24,12 +26,13 @@ pkg install clang make python-aptsources libjpeg-turbo
 Para evitar compilación lenta o fallida, existen versiones precompiladas:
 
 ### Repositorio stable (oficial Termux)
-`python-apsw`, `python-apt`, `python-bcrypt`, `python-brotli`, `python-cmake`,
-`python-contourpy`, `python-cryptography`, `python-ensurepip-wheels`, `python-greenlet`,
-`python-grpcio`, `python-lameenc`, `python-libsass`, `python-llvmlite`, `python-lxml`,
-`python-msgpack`, `python-numpy`, `python-numpy-static`, `python-onnxruntime`,
-`python-pillow`, `python-psutil`, `python-pyarrow`, `python-pycryptodomex`,
-`python-pynvim`, `python-pyppmd`, `python-ruff`, `python-sabyenc3`, `python-skia-pathops`,
+`matplotlib` *(sin prefijo `python-`)*, `python-apsw`, `python-apt`, `python-bcrypt`,
+`python-brotli`, `python-cmake`, `python-contourpy`, `python-cryptography`,
+`python-ensurepip-wheels`, `python-greenlet`, `python-grpcio`, `python-lameenc`,
+`python-libsass`, `python-llvmlite`, `python-lxml`, `python-msgpack`, `python-numpy`,
+`python-numpy-static`, `python-onnxruntime`, `python-pandas`, `python-pillow`,
+`python-psutil`, `python-pyarrow`, `python-pycryptodomex`, `python-pynvim`,
+`python-pyppmd`, `python-ruff`, `python-sabyenc3`, `python-scipy`, `python-skia-pathops`,
 `python-static`, `python-tflite-runtime`, `python-tkinter`, `python-tldp`,
 `python-torch`, `python-torch-static`, `python-torchaudio`, `python-torchcodec`,
 `python-torchvision`, `python-trash-cli`, `python-xcbgen`, `python-xlib`,
@@ -37,13 +40,24 @@ Para evitar compilación lenta o fallida, existen versiones precompiladas:
 
 > **`python-yt-dlp`**: paquete apt que provee el binario `yt-dlp` (descargador de video, fork de `youtube-dl`). Se instala con `pkg install python-yt-dlp`; para formatos de alta calidad requiere además `deno` (runtime JS para el *JS challenge* de YouTube) y `ffmpeg` (fusión de video+audio).
 
+> **Nombres que se confunden** (verificado en aarch64, 2026-11):
+> - `pandas` → `pkg install python-pandas` (3.1.1). **Nunca** `pip install pandas`: no hay wheel para Android y la compilación falla.
+> - `matplotlib` → `pkg install matplotlib` (3.11.2). **No existe** `python-matplotlib`.
+> - `scipy` → `pkg install python-scipy` (1.18.1).
+> - `requests`, `PyYAML`, `httpx`, `beautifulsoup4` **no** están empaquetados: son Python puro → `pip install`.
+>
+> Verificar siempre antes con `apt-cache policy python-<nombre>` o `pkg search`. **`pip list` no sirve** para comprobar paquetes instalados por apt: no hay `dist-info` en su path. Usar `dpkg -l` o `apt-cache policy`.
+
 ### tur-repo (comunitario)
 `python-cairo`, `python-fitsio`, `python-future`, `python-kivy`,
-`python-mitmproxy-wireguard`, `python-opengl`, `python-pandas`, `python-polars`,
-`python-pygame`, `python-pywavelets`, `python-scikit-image`, `python-scipy`,
+`python-mitmproxy-wireguard`, `python-opengl`, `python-polars`,
+`python-pygame`, `python-pywavelets`, `python-scikit-image`,
 `python-seledroid`, `python-tiktoken`, `python-tls-client`, `python-tokenizers`,
 `python2-numpy`, `python2-scipy`
+
 Versiones específicas: `python3.7`..`python3.11` con `-static`, `-tkinter`, `-cross`
+
+> `python-pandas` y `python-scipy` **ya están en stable**: si tur-repo también los sirve, es espejo. Preferir stable.
 
 ### termux-x11 (gráficos)
 `opencv-python`, `python-opencv-python`, `python-pyqtwebengine`, `python-qscintilla`, `python-xapp`

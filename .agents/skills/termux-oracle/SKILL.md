@@ -6,7 +6,7 @@ description: >
   instalar herramientas correctamente (apt/pip/npm/gem/glibc), resolver limitaciones de Android
   (Bionic vs glibc, proot, root) y guiar al usuario en el uso del ecosistema.
 allowed-tools:
-  - Bash(read:termux-oracle/*, detect-env, apt, pkg, i-Haklab, pip, npm)
+  - Bash(read:termux-oracle/*, detect-env, adb-look, adb-input, adb-record, adb, ffmpeg, apt, pkg, i-Haklab, pip, npm)
   - Read
   - Glob
   - Grep
@@ -67,6 +67,9 @@ Esto retorna JSON con: `termux_native`, `proot_distro`, `ssh`, `ihaklab_installe
 | proroot, proroom, runtime Linux sin ptrace | `references/docker-alternatives.md` | `docs/termux/proroot.md` |
 | Python, pip, compilación, venv | `references/python-ecosystem.md` | `docs/termux/python.md`, `docs/termux/paquetes.md#6` |
 | ADB, depuración inalámbrica | `references/android-limitations.md` | `docs/android/adb.md`, `docs/android/wireless-debugging.md` |
+| Ver la pantalla del dispositivo, capturas, "qué hay en pantalla" | `references/android-screen-control.md#2-ver-la-pantalla` | `docs/android/adb.md` |
+| Escribir/tocar en el dispositivo, `input`, teclas, foco, `uiautomator` | `references/android-screen-control.md#3-interactuar` | `docs/android/adb.md` |
+| Grabar la pantalla (`screenrecord`), demos, tutoriales | `references/android-screen-control.md#4-grabar-la-pantalla` | `docs/android/adb.md`, `docs/android/wireless-debugging.md` |
 | Bypass /proc/net (Permission denied), ADB readproc, tráfico TCP/UDP sin root | `references/android-limitations.md#Bypass /proc/net via ADB shell` | `docs/android/adb.md`, `docs/android/wireless-debugging.md`, `docs/recursos/herramientas/net-traffic-scan.md` (ejemplo i-HakLab: `~/.local/bin/net-traffic-scan` si está instalado) |
 | EACCES en link/hardlink, bootstrap (SOUL.md) u otro archivo no se crea, agente AI sin respuesta en bucle | `references/android-limitations.md#SELinux niega hardlinks (EACCES en link)` | Fallback a copy+rename (ejemplo aplicado: `openclaw-hardlink-fallback.sh` en `ivam3/termux-packages`) |
 | termux-packages (repo Ivam3) | `references/tool-install.md` | `docs/recursos/termux-packages.md` |
@@ -169,16 +172,28 @@ Servidores MCP compatibles con agentes AI en Termux:
   Para escribir en `~/.local/share` desde `shell` (sin permiso) usar `run-as com.termux mkdir -p ~/.local/share/traffic` o fallback `FALLBACK=/data/local/tmp/traffic` si `Permission denied`.
 - **Ejemplo integrado en i-HakLab (si `detect-env.sh` reporta `ihaklab_installed=true`)**: `~/.local/bin/net-traffic-scan` implementa el patrón completo: valida `adb devices` (`>1` → `select` + `adb -s`), `--dry-run` solo valida, `--once` 1 ciclo `timeout 5`, `--grid` Unicode default, cache `pm list packages --uid` en `/data/local/tmp/.net_cache`, migra `ips_24h` plain→grid, logs en `~/.local/share/traffic/` (fallback). Si **no** tienes i-HakLab, replica el `awk` de `net-traffic-scan` (hex2dec+decode_ip) sin depender del binario. Ver `references/android-limitations.md#Bypass /proc/net via ADB shell` para implementación completa.
 
+### Ver, interactuar y grabar la pantalla (ADB)
+Método para que un agente **observe, escriba y grabe** la pantalla de un Android sin root ni OCR. Referencia completa: `references/android-screen-control.md`.
+
+- **Leer** = `screencap`. Son **muestras**, no streaming. Reducir antes de mirar: `adb exec-out screencap -p > s.png && ffmpeg -i s.png -vf scale=420:-1 s.jpg`. Una app con `FLAG_SECURE` (banca, DRM) devuelve negro: no hay bypass.
+- **Escribir** = `input` va a la **ventana con foco**. Verificar `adb shell dumpsys window | grep mCurrentFocus` antes de escribir; si el foco es la TUI del propio agente, el texto acaba ahí. Espacios como `%s`, solo ASCII, `keyevent 66` = Enter.
+- **Grabar** = `screenrecord --bit-rate 8M --time-limit 170`. Captura el **buffer del display**: con el equipo en horizontal el MP4 sale 2408×1080 y arruina cualquier recorte vertical. Forzar `settings put system accelerometer_rotation 0` + `user_rotation 0` y validar al terminar con `ffprobe` que ancho < alto.
+- **Tope de 180 s**: para eventos más largos, grabar en dos fases y unir con `ffmpeg -f concat` (receta en la referencia, §4.4).
+- **Sincronizar sin OCR**: esperar una condición real (lock de dpkg, `topResumedActivity`, fin de proceso) en vez de `sleep`. Ojo: `pgrep -f "patrón"` se encuentra a sí mismo en su propia línea de comandos → usar `[p]atrón` o esperar un lock.
+- **Toques robustos**: `uiautomator dump` devuelve `text` + `bounds` de cada nodo; pulsar el centro de un botón localizado por texto es más fiable que coordenadas fijas (que cambian con resolución y densidad).
+- **Scripts**: `scripts/adb-look.sh` (ver), `scripts/adb-input.sh` (escribir/tocar con verificación de foco), `scripts/adb-record.sh` (grabar y validar orientación).
+
 ## 5. Reglas de ejecución (validar antes de asumir)
 
 1. **Detectar entorno primero**: `bash ~/.agents/skills/termux-oracle/scripts/detect-env.sh` → leer `ihaklab_installed`, `wrapper_apt`, `glibc_repo`, `arch`, `termux_native`.
 2. **Siempre preferir `pkg install` sobre `apt install`** para instalaciones individuales (evita 404). `apt update && apt upgrade` solo para mantenimiento.
 3. **Si `ihaklab_installed=false` o `wrapper_apt=false`**: **no asumir wrappers**; usar directamente `pip install <pkg>` / `npm install -g <pkg>` / `gem install <pkg>` / `pkg install <nativo>`, y replicar manualmente lo que haría `pkg2conf` (ver `references/ihaklab.md` y `references/tool-install.md`).
 4. **Si `ihaklab_installed=true` y `wrapper_apt=true`**: `apt install <tool>` funciona y redirige automáticamente (ver tabla en `references/tool-install.md:63`).
-5. Para herramientas Python con dependencias C, verificar primero `pkg search python-<nombre>` en apt (`pkg install python-numpy` evita compilar).
+5. Para herramientas Python con dependencias C, verificar primero `pkg search python-<nombre>` en apt (`pkg install python-numpy` evita compilar). Casos típicos: `pkg install python-pandas`, `pkg install python-scipy`, `pkg install matplotlib` (este último **sin** prefijo `python-`).
 6. Para herramientas glibc, si `glibc_repo=true` y `arch=aarch64` → `apt install <agente>` desde `ivam3/termux-packages` (helper C); si no, usar vía `npm`/`pip` (ver `references/agent-ecosystem.md` comparativa).
 7. No recomendar `--break-system-packages` sin antes ofrecer `venv` (`python -m venv ~/.venv && source ~/.venv/bin/activate`).
 8. Si un comando falla, sugerir `fixer` (`$PREFIX/bin/fixer` o `~/.local/bin/fixer`) y `termux-setup`.
+9. **Antes de escribir en la pantalla por ADB, verificar el foco**: `dumpsys window | grep mCurrentFocus`. `input text` escribe en la ventana con foco, no en el proceso que uno cree; si el agente está en primer plano, se escribe en su propia TUI.
 
 ## 6. Base de conocimiento adicional
 

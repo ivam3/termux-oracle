@@ -1,55 +1,220 @@
 # xapt-management
 
+> Interfaz gráfica Tkinter para APT en Termux, integrada en el ecosistema i-HakLab.
+
 ## ¿Qué es xapt-management?
 
-`xapt-management` es una **interfaz gráfica de usuario (GUI)** para el gestor de paquetes `apt` en Termux. Está escrita en Python y su objetivo es proporcionar una forma más visual e intuitiva de gestionar los paquetes de software en el entorno de Termux, como alternativa a los comandos de terminal (`pkg` o `apt`).
+`xapt-management` —comercializado como **Xapt**— es una interfaz gráfica para
+`apt` en Termux. Permite buscar, inspeccionar y administrar paquetes desde un
+entorno de escritorio X11 sin escribir comandos manualmente.
 
-Piense en ello como un "centro de software" o un "gestor de paquetes Synaptic" simplificado, pero para Termux.
+Xapt es deliberadamente **solo GUI**: no intenta sustituir la CLI de `apt`. La
+interfaz traduce las acciones a los mismos comandos de APT y ejecuta el
+`apt`/`apt-cache` reales de Termux, por lo que sigue siendo válido usar `pkg` o
+`apt` desde la terminal.
+
+Versión documentada: **2.0.0**.
 
 ## ¿Para qué es útil?
 
-Esta herramienta está diseñada para simplificar la vida de los usuarios de Termux que pueden no sentirse cómodos gestionando todo desde la línea de comandos.
+- Evita errores al escribir operaciones destructivas como `remove`, `purge` o
+  `autoremove`.
+- Hace legible la salida de APT en pantallas pequeñas.
+- Permite localizar paquetes por nombre o resumen sin recordar el nombre exacto.
+- Reúne instalación, actualización, dependencias, archivos instalados y log de
+  APT en una sola ventana.
+- Mantiene la interfaz responsive mientras APT trabaja, gracias a las
+  operaciones en hilos separados.
 
-*   **Facilidad de Uso:** Ofrece una interfaz basada en menús para realizar operaciones comunes con paquetes, lo que puede ser más fácil para los principiantes que recordar los comandos de `pkg` o `apt`.
-*   **Descubrimiento de Paquetes:** Permite buscar y navegar por los paquetes disponibles en los repositorios, lo que facilita el descubrimiento de nuevo software.
-*   **Gestión Visual de Paquetes:** Proporciona una forma clara de ver qué paquetes están instalados, cuáles se pueden actualizar y cuáles están disponibles para su instalación.
-*   **Operaciones Comunes:** Permite realizar las acciones más habituales de `apt` con solo unos pocos clics:
-    *   Instalar paquetes.
-    *   Desinstalar paquetes.
-    *   Actualizar un paquete específico.
-    *   Actualizar todos los paquetes del sistema.
+## Características actuales
 
-## ¿Cómo se usa? (Ejemplo conceptual)
+- Lista completa del índice APT con versión, estado y resumen.
+- **Buscador** por nombre o resumen del paquete.
+- Filtros **All packages**, **Installed** y **Upgradable**.
+- Panel de detalles con pestañas **Details**, **Dependencies** y **Files**.
+- Acciones:
+  - Install
+  - Remove
+  - Purge
+  - Update
+  - Upgrade
+  - Autoremove
+  - Clean
+  - Hold / Unhold
+- Log de salida de APT con resaltado de comandos, errores y operaciones
+  completadas.
+- Cancelación de la operación activa, incluyendo la terminación del grupo de
+  procesos de APT.
+- Temas de Tkinter/ttk seleccionables (`clam`, `alt`, `default`, `classic`).
+- La barra de búsqueda permanece visible en orientación horizontal; el panel de
+  detalles y el log se compactan para dejar espacio a la tabla y al buscador.
 
-`xapt-management` se ejecuta como un script de Python desde la terminal de Termux.
+## Requisitos
 
-**Flujo de trabajo típico:**
+- Termux con `x11-repo`.
+- `python` y `python-tkinter`.
+- Un servidor X11, como Termux:X11 o Xwayland.
+- Un escritorio X11: Xfce, Fluxbox, Openbox, LXQt, MATE, bspwm, etc.
 
-1.  **Ejecutar la herramienta:**
-    ```bash
-    python xapt-management.py
-    ```
+Tkinter se eligió frente a GTK por su menor huella en Termux: Tkinter/Tk ocupa
+alrededor de 8 MB, mientras que GTK4, libadwaita y PyGObject añaden decenas de
+megabytes. Xapt no necesita compositor ni motor de temas GTK.
 
-2.  **Navegar por el Menú:** Se presentará una pantalla de menú principal con opciones como:
-    *   `[1] Instalar un paquete`
-    *   `[2] Desinstalar un paquete`
-    *   `[3] Actualizar el sistema`
-    *   `[4] Buscar un paquete`
-    *   `[5] Salir`
+## Instalación
 
-3.  **Seleccionar una opción:** El usuario simplemente introduce el número de la opción que desea.
+### Paquete de Termux (recomendado)
 
-4.  **Seguir las instrucciones:**
-    *   Si se elige "Instalar", la herramienta pedirá el nombre del paquete y luego ejecutará `apt install <paquete>` en segundo plano.
-    *   Si se elige "Buscar", pedirá un término de búsqueda y ejecutará `apt search <termino>`.
+Añade el repositorio de i-HakLab:
 
-Básicamente, actúa como un intermediario amigable entre el usuario y el sistema `apt`.
+```bash
+pkg install gnupg
+mkdir -p "$PREFIX/etc/apt/sources.list.d"
+curl -fsSL https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/ivam3-termux-packages.list \
+  -o "$PREFIX/etc/apt/sources.list.d/ivam3-termux-packages.list"
+curl -fsSL https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/dists/stable/public_key.gpg \
+  | gpg --dearmor > "$PREFIX/etc/apt/trusted.gpg.d/ivam3.gpg"
+```
 
-## Consideraciones Adicionales
+Antes de instalar Xapt, habilita el repositorio X11 y Tkinter:
 
-*   **Wrapper de `apt`:** Es importante entender que `xapt-management` no es un nuevo gestor de paquetes. Es una "envoltura" (wrapper) que traduce las acciones del usuario en la GUI a los comandos `apt` equivalentes que se ejecutan en la terminal.
-*   **Herramienta de Conveniencia:** No ofrece más funcionalidad que la que ya está disponible a través de `pkg` o `apt`. Su único propósito es la conveniencia y la facilidad de uso.
-*   **Entorno Termux:** Esta herramienta está diseñada específicamente para el entorno Termux en Android.
+```bash
+pkg install x11-repo
+pkg update
+pkg install python-tkinter
+pkg install xapt-management
+```
+
+`python-tkinter` se publica en el repositorio X11, no en el repositorio
+principal. El `preinst` del paquete verifica `x11-repo`, `x11.list` y Tkinter;
+si falta alguno, se detiene y muestra estos comandos en lugar de dejar un error
+`unmet dependencies`. No agregues `x11.list` manualmente: `x11-repo` instala la
+lista, el mirror y la integración con el keyring correctamente.
+
+Después inicia Termux:X11 y ejecuta:
+
+```bash
+xapt
+```
+
+### Desde el código fuente
+
+```bash
+git clone https://github.com/ivam3/xapt-management.git
+cd xapt-management
+python main.py
+```
+
+## Uso
+
+1. Abre Xapt desde el menú del escritorio o con `xapt`.
+2. Escribe en **Search** para filtrar por nombre o resumen.
+3. Usa **Show** para limitar la lista a todos, instalados o actualizables.
+4. Selecciona un paquete para cargar sus detalles, dependencias y archivos.
+5. Usa los botones de acción:
+   - **Install**: instala el paquete seleccionado.
+   - **Remove**: elimina el paquete y conserva la configuración.
+   - **Purge**: elimina el paquete y su configuración.
+   - **Update**: actualiza el índice APT.
+   - **Upgrade**: actualiza todos los paquetes instalados.
+   - **Autoremove**: retira dependencias que ya no se necesitan.
+   - **Clean**: limpia la caché de APT.
+   - **Hold / Unhold**: fija o libera la versión de un paquete.
+   - **Cancel operation**: cancela la operación activa.
+6. Revisa el resultado en **APT output**.
+
+## Buscador y filtros
+
+El buscador está en la barra superior, entre el subtítulo y la tabla:
+
+```text
+Search: [........................]  Show: [All packages ▼]  [Refresh]
+```
+
+- Busca tanto en el nombre como en el resumen.
+- `Ctrl+F` enfoca el campo de búsqueda.
+- El contador inferior muestra `X of Y packages`.
+- El filtro `Installed` y `Upgradable` se puede combinar con la búsqueda.
+
+La fila del buscador tiene altura fija para que no desaparezca en ventanas bajas
+u orientación horizontal. No es necesario forzar la pantalla a vertical.
+
+## Atajos de teclado
+
+| Atajo | Acción |
+|---|---|
+| `Ctrl+F` | Enfocar el buscador. |
+| `F5` | Actualizar el índice de paquetes. |
+| `Ctrl+Q` | Cerrar Xapt. |
+
+## Arquitectura
+
+```text
+xapt-management/
+├── main.py          # Interfaz Tkinter y bucle de eventos
+├── xapt_core.py     # Procesos APT, parseo y operaciones
+├── requirements.txt # Sin dependencias pip: solo stdlib y Tkinter
+├── .deb/            # Empaquetado, lanzador y recursos
+└── README.md
+```
+
+`main.py` no construye cadenas de shell: las acciones se pasan como listas de
+argumentos a `xapt_core.AptService`, que centraliza la ejecución, cancelación,
+captura de salida y manejo de errores. El paquete de `termux-packages` clona el
+upstream en `${HOME}/.local/share/xapt-management` e instala el lanzador
+`xapt-management`; el comando histórico `xapt` queda como enlace de
+compatibilidad. Ambos ejecutan `python main.py` desde ese directorio.
+
+## Limitaciones y consideraciones
+
+- Requiere un entorno X11 funcional; no está pensado para la terminal pura.
+- No sustituye a `apt` ni ofrece una API de línea de comandos.
+- No se debe ejecutar otra operación de APT mientras Xapt trabaja.
+- Las operaciones destructivas deben revisarse antes de confirmarlas.
+- Las operaciones que requieren privilegios siguen las restricciones normales de APT en Termux.
+
+## Solución de problemas
+
+### `xapt: command not found`
+
+Comprueba que el repositorio está configurado y reinstala:
+
+```bash
+pkg update
+pkg install xapt-management
+```
+
+### `No module named tkinter`
+
+```bash
+pkg install python-tkinter
+```
+
+### La ventana no abre
+
+Inicia Termux:X11 primero y verifica `DISPLAY`:
+
+```bash
+echo "$DISPLAY"
+xapt
+```
+
+### APT está bloqueado
+
+Otra instancia de APT está trabajando. Ciérrala o espera. Si el bloqueo quedó
+obsoleto, reinicia Termux y vuelve a intentar.
+
+### Una operación parece colgada
+
+Usa **Cancel operation** o `Ctrl+C` en la terminal que lanzó Xapt. La siguiente
+operación comienza con un proceso APT limpio.
+
+## Enlaces
+
+- Repositorio: [github.com/ivam3/xapt-management](https://github.com/ivam3/xapt-management)
+- Documentación: [README de Xapt](https://github.com/ivam3/xapt-management/blob/main/README.md)
+- Repositorio de paquetes: [github.com/ivam3/termux-packages](https://github.com/ivam3/termux-packages)
+- Soporte: [t.me/Ivam3_Bot](https://t.me/Ivam3_Bot)
 
 ---
-*Nota: `xapt-management` es una excelente herramienta para quienes se inician en Termux o para aquellos que prefieren una interfaz gráfica para la gestión de paquetes en lugar de la línea de comandos.*
+*Xapt es una herramienta de conveniencia para quienes prefieren una interfaz
+gráfica; la CLI de APT sigue siendo la referencia para automatización y scripts.*

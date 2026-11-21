@@ -28,7 +28,11 @@ cp -r .agents/skills/termux-oracle ~/.agents/skills/termux-oracle
 | `references/docker-alternatives.md` | udocker, termux-docker-qemu, proot |
 | `references/firefox-proot.md` | Firefox real en Ubuntu proot-distro vía repo Mozilla APT (sin snap) |
 | `references/python-ecosystem.md` | Paquetes Python precompilados, compilación, entornos virtuales |
+| `references/android-screen-control.md` | Ver, interactuar y grabar la pantalla de Android por ADB (screencap, input, screenrecord, foco, sincronización) |
 | `scripts/detect-env.sh` | Script de detección automática del entorno |
+| `scripts/adb-look.sh` | Captura reducida de la pantalla o tira de fotogramas de un video, para que el agente "vea" |
+| `scripts/adb-input.sh` | Envía texto, teclas, taps o swipes con verificación de foco previa |
+| `scripts/adb-record.sh` | Graba la pantalla con `screenrecord`, corta, trae el MP4 y valida la orientación |
 
 ## Base de conocimiento
 

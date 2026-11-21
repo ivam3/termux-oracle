@@ -8,8 +8,12 @@ Aquí se recopilan todos los enlaces oficiales de la comunidad **Ivam3bycinderel
 
 Mantente al día con las novedades, actualizaciones de herramientas, tutoriales de video y noticias del ecosistema:
 
-* **[YouTube - Ivam3bycinderella](https://youtube.com/@Ivam3bycinderella)**: Canal principal de contenido técnico, video tutoriales y demostraciones en vivo.
-* **[Telegram - Canal Informativo](https://t.me/Ivam3bycinderella)**: Anuncios oficiales, liberaciones de software y actualizaciones rápidas del ecosistema.
+* **[YouTube - Ivam3bycinderella](https://www.youtube.com/ivam3bycinderella)**: Canal principal de contenido técnico, video tutoriales y demostraciones en vivo.
+* **[Telegram - Canal Informativo](https://t.me/ivam3bycinderella)**: Anuncios oficiales, liberaciones de software y actualizaciones rápidas del ecosistema.
+* **[WhatsApp - Canal Oficial](https://whatsapp.com/channel/0029VaM2Qbd9MF8wiloJx510)**: Avisos y contenido breve de la comunidad.
+* **[Instagram - @_ivam3](https://instagram.com/_ivam3)**: Noticias, novedades y material visual.
+* **[TikTok - @ivam3bycinderella](https://www.tiktok.com/@ivam3bycinderella)**: Videos tutoriales cortos.
+* **[Spotify - Hacking Cueva](https://open.spotify.com/show/2VFhDOc39I4UaHdTMUd9az)**: Podcast de la comunidad.
 * **[GitHub - Perfil de Ivam3](https://github.com/ivam3)**: Repositorios de código fuente, instaladores y suites como **i-HakLab** y **termux-packages**.
 
 ---

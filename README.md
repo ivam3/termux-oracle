@@ -39,6 +39,7 @@ Advanced configuration guides, package management, and Linux environment on Andr
 ### 🤖 [3. Technical Android](./docs/android/adb.md)
 Low-level interaction, debugging, and essential tools for enthusiasts and developers.
 * [Introduction to ADB (Android Debug Bridge)](./docs/android/adb.md)
+* [Screen Control: see, interact and record](./.agents/skills/termux-oracle/references/android-screen-control.md)
 * [Wireless Debugging](./docs/android/wireless-debugging.md)
 * [Flashing and Fastboot](./docs/android/fastboot.md)
 * [Android Security Fundamentals](./docs/android/seguridad.md)
@@ -67,7 +68,7 @@ Dictionary of technical concepts and useful tool collections.
 * [i-HakLab User Manual and Tool Arsenal](./docs/recursos/herramientas-ihaklab.md)
   * Includes `apt`/`npm`/`pnpm` wrappers reference, `pkg2conf`, default credentials, and `4share`/`servers4test` automations.
 * [i-HakLab Tool Ecosystem](./docs/recursos/herramientas.md)
-* [Detailed Arsenal Manuals (Over 180 tools)](./docs/recursos/herramientas/README.md)
+* [Detailed Arsenal Manuals (189 tools)](./docs/recursos/herramientas/README.md)
 * [Termux-Packages: repository of adapted tools for Android (i-HakLab/ivam3)](./docs/recursos/termux-packages.md)
 * [Key Environment Concepts](./docs/glosario/conceptos.md)
 * [Useful Links and Recommended Tools](./docs/recursos/enlaces.md)
@@ -77,7 +78,7 @@ Dictionary of technical concepts and useful tool collections.
 
 ## 🤖 AI Agent Skill (OpenCode, Claude Code, Cline)
 
-This documentation is also available as a **skill** for AI agents, allowing OpenCode, Claude Code, Cline, and other agents to understand the Termux/Android environment, configure i-HakLab, and know the 190+ tools in the arsenal.
+This documentation is also available as a **skill** for AI agents, allowing OpenCode, Claude Code, Cline, and other agents to understand the Termux/Android environment, configure i-HakLab, and know the 189 tools in the arsenal.
 
 ### Installation
 

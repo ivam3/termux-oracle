@@ -35,6 +35,7 @@
 - **Emparejamiento inalámbrico** (`adb pair`): Android 11+, código PIN de 6 dígitos
 - **Método clásico**: Android 10-, requiere conexión USB inicial, luego `adb tcpip 5555`
 - Para guía visual completa: `i-haklab show tutorials` → "termux tips cap 14"
+- Para **ver, escribir y grabar** la pantalla (`screencap`, `input`, `screenrecord`, foco, orientación): `references/android-screen-control.md` y `scripts/adb-look.sh` / `adb-input.sh` / `adb-record.sh`
 
 ## Bypass /proc/net via ADB shell (readproc) — patrón replicable sin root
 
