@@ -12,7 +12,7 @@ Para superar estas limitaciones estructurales, el ecosistema **i-HakLab** implem
 | :--- | :--- | :--- | :--- |
 | Bloqueo de escritura en `/etc/hosts` del dispositivo. | **`proot-distro`** | Emulación de llamadas de sistema (`ptrace`). | Redirección de DNS locales, auditoría web y testing de dominios en Firefox. |
 | Incompatibilidad de Docker (falta de Kernel Namespaces y cgroups). | **`udocker`** | Ejecución de contenedores en espacio de usuario. | Despliegue de imágenes Docker preconstruidas (databases, APIs) sin daemon. |
-| Restricciones estrictas de SELinux y falta de Kernel Linux propio. | **QEMU (`termux-docker-qemu`)** | Virtualización completa de Hardware (Emulador). | Ejecución de Docker nativo dentro de un Linux Alpine virtualizado con kernel propio. |
+| Restricciones estrictas de SELinux y falta de Kernel Linux propio. | **QEMU (`termux-docker-qemu`)** | Virtualización completa de Hardware (Emulador). | Ejecución de Docker nativo dentro de un Linux virtualizado (Alpine, Ubuntu, Kali o Debian) con kernel propio. |
 
 ---
 
@@ -55,17 +55,15 @@ El daemon de Docker tradicional requiere acceso a nivel de Kernel (namespaces, c
 Cuando las soluciones basadas en PRoot o `udocker` fallan (debido a que algunas herramientas requieren syscalls de red avanzadas o soporte real de cgroups del kernel), la **virtualización de hardware** es la mejor y más robusta opción.
 
 ### El Paquete `termux-docker-qemu`
-Este paquete, integrado en las distribuciones de **termux-packages** de Ivam3, automatiza el despliegue de una máquina virtual ligera que ejecuta **Alpine Linux** emulando la arquitectura del procesador a través de QEMU.
+Este paquete, integrado en las distribuciones de **termux-packages** de Ivam3, automatiza el despliegue de máquinas virtuales Linux **x86_64** emuladas con QEMU. Desde la **v1.0.0** incluye cuatro perfiles: **Alpine Linux**, **Ubuntu 24.04**, **Kali 2026.3** y **Debian 13** (documentación completa en `docs/recursos/herramientas/termux-docker-qemu.md`).
 
 * **Ventajas de la Máquina Virtual:**
   * **Kernel Propio:** La VM corre un Kernel de Linux estándar compilado para virtualización, el cual cuenta con todos los namespaces, cgroups y módulos de red activos.
-  * **Docker Nativo Funcionando:** Al contar con un kernel real, es posible ejecutar el motor Docker nativo (`apk add docker`) y levantar contenedores reales con soporte de red sin las restricciones del kernel de Android.
+  * **Docker Nativo Funcionando:** Al contar con un kernel real, es posible ejecutar el motor Docker nativo y levantar contenedores reales con soporte de red sin las restricciones del kernel de Android. En los perfiles cloud se instala y habilita solo en el primer arranque.
   * **Aislamiento Total:** Evita cualquier interferencia con SELinux de Android.
+  * **Carpeta Compartida:** el volumen 9p `termux2<os>` conecta Termux con el invitado (no disponible en Kali/Debian, cuyo kernel cloud no trae 9p).
 * **Flujo de Uso:**
-  * Al instalar `termux-docker-qemu`, se preconfigura la imagen de Alpine Linux optimizada para arrancar en segundos.
-  * El script de inicio lanza QEMU en segundo plano y expone un puerto SSH local (ej. `localhost:2222`) para interactuar con la VM.
-  * Desde Termux, te conectas a la VM Alpine mediante:
-    ```bash
-    ssh root@localhost -p 2222
-    ```
+  * El `postinst` solo instala el launcher: cada VM se crea de forma explícita con `termux-docker-qemu install <os>`, que prepara el disco y lo aprovisiona (Alpine de forma interactiva, los cloud con cloud-init).
+  * `install` no arranca la VM. Para usarla: `termux-docker-qemu <os>` (consola serie) o `termux-docker-qemu <os> ssh` (SSH por clave).
+  * Los puertos se reenvían a `127.0.0.1` con un offset por perfil: SSH `2222` (Alpine), `2223` (Ubuntu), `2224` (Kali) y `2225` (Debian).
   * Una vez dentro, tienes un entorno Linux completo con privilegios root absolutos e independientes sobre el sistema virtualizado.

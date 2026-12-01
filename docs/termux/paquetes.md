@@ -130,7 +130,7 @@ Además del repositorio `stable` oficial de Termux, existen repositorios comunit
 | `termux-core`, `termux-core-static` | Librerías base del ecosistema Termux |
 | `termux-create-package` | Empaquetado de paquetes .deb para Termux |
 | `termux-desktop-xfce` | Configura e instala el entorno gráfico XFCE4 para Termux-X11 |
-| `termux-docker-qemu` | Crea una MV con Linux ligero (Alpine) vía QEMU para obtener usuario root real sin proot |
+| `termux-docker-qemu` | Crea MV Linux x86_64 (Alpine, Ubuntu, Kali, Debian) vía QEMU para obtener usuario root real sin proot |
 | `termux-elf-cleaner` | Limpieza de binarios ELF para compatibilidad Android |
 | `termux-exec`, `termux-exec-glibc`, `termux-exec-static` | Soporte de ejecución de scripts shebangs |
 | `termux-gui-bash`, `termux-gui-c`, `termux-gui-package`, `termux-gui-pm` | Bindings de GUI nativa de Termux |

@@ -43,7 +43,7 @@ i-HakLab instala interceptores invisibles (wrappers) sobre los comandos `apt` y 
 ### ¿Qué es `qemufy` y cómo se diferencia de `termux-docker-qemu`?
 Son dos herramientas distintas con objetivos completamente diferentes:
 * **`qemufy`**: Convierte imágenes de máquinas virtuales de plataformas de retos CTF (como [TheHackersLabs](https://thehackerslabs.com/)) desde formatos VMware (`.vmdk`) o VirtualBox (`.ova`) al formato QEMU compatible (`.qcow2`) para poder resolverlos directamente desde Termux en Android.
-* **`termux-docker-qemu`**: Levanta una máquina virtual de Alpine Linux optimizada para ejecutar el daemon de **Docker** dentro de Termux, con puertos de red predefinidos y un volumen compartido (`termux2alpine`) para el intercambio de archivos.
+* **`termux-docker-qemu`**: Levanta máquinas virtuales Linux (Alpine, Ubuntu 24.04, Kali y Debian) optimizadas para ejecutar el daemon de **Docker** dentro de Termux, con puertos de red predefinidos (offset por perfil) y un volumen compartido 9p (`termux2<os>`) para el intercambio de archivos.
 
 ### ¿Cómo puedo resolver retos CTF de TheHackersLabs desde mi celular?
 1. Descarga la imagen de la máquina vulnerable en formato `.vmdk` o `.ova` desde la plataforma.

@@ -105,7 +105,7 @@ Permiso especial de Linux que al estar activo en un ejecutable, hace que el prog
 ## 🌐 Redes y Tunelización
 
 ### **VirtFS / 9P (Plan 9 File System)**
-Protocolo de sistema de archivos en red utilizado por QEMU para compartir directorios del host (Termux) con la máquina virtual guest (Alpine Linux). En `termux-docker-qemu`, el volumen `termux2alpine` se monta mediante este mecanismo, permitiendo el intercambio directo de archivos entre ambos entornos sin usar SSH.
+Protocolo de sistema de archivos en red utilizado por QEMU para compartir directorios del host (Termux) con la máquina virtual guest. En `termux-docker-qemu`, el volumen `termux2<os>` (por ejemplo `termux2ubuntu`) se monta mediante este mecanismo, permitiendo el intercambio directo de archivos entre ambos entornos sin usar SSH. Kali y Debian no lo montan porque su kernel cloud no incluye los módulos 9p.
 
 ### **cloudflared / ngrok / localtunnel**
 Herramientas de tunelización que crean un puente de red cifrado entre un servidor local (corriendo en Termux) y un subdominio accesible públicamente desde internet. Útiles para exponer APIs, servidores web, o paneles de administración sin necesitar una IP pública ni abrir puertos en el router.

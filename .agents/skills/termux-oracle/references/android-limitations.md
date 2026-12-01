@@ -13,7 +13,7 @@
 - Limitaciones: no montar filesystems, no abrir puertos <1024, no modificar `/system`
 - Alternativas:
   - **Fake root**: `proot` (reescribe syscalls, útil pero limitado)
-  - **VM real**: `termux-docker-qemu` (Alpine Linux vía QEMU, root real)
+  - **VM real**: `termux-docker-qemu` (VMs Alpine/Ubuntu/Kali/Debian vía QEMU, root real)
   - **Contenedores**: `udocker` (Docker userspace sin root)
   - **ADB**: controlar el dispositivo desde Termux vía depuración inalámbrica
 

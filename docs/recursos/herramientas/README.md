@@ -267,6 +267,7 @@ Aquí se encuentra la documentación detallada y manuales de uso para cada una d
 * [terminus-game](./terminus-game.md)
 * [termux-desktop-xfce](./termux-desktop-xfce.md)
 * [termux-docker-qemu](./termux-docker-qemu.md)
+* [termux-docker-qemu-x11](./termux-docker-qemu-x11.md)
 * [tigervnc](./tigervnc.md)
 * [tmux](./tmux.md)
 * [tor](./tor.md)

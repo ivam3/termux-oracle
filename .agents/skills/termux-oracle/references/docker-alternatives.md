@@ -10,15 +10,23 @@ En Termux no se puede ejecutar Docker directamente (requiere kernel features no 
 - **Ventaja:** No requiere kernel features, funciona 100% en espacio de usuario
 
 ## termux-docker-qemu (recomendado para root real)
-- **Package:** `pkg install termux-docker-qemu` (desde ivam3/termux-packages)
-- **Qué es:** Crea una máquina virtual con Alpine Linux vía QEMU
-- **Para qué:** Obtener un usuario **root real** (no proot) en Android no rooteado
-- **Cómo funciona:** Emula la arquitectura del procesador con QEMU, ejecuta Alpine Linux
-- **Docker dentro:** Una vez dentro de la VM Alpine, puedes instalar Docker real
-- **Uso:** `termux-docker-qemu` automatiza la creación e inicio de la VM
-- **Modo gráfico X11:**
-  - `termux-docker-qemu <os> x11 sdl` — arranca con termux-x11 + xfwm4 + VirtIO-GPU 3D (virgl), con resolución dinámica.
-  - `termux-docker-qemu <os> x11 tcp` — modo ultra ligero vía `socat` TCP:6000 -> `/tmp/.X11-unix/X0`. QEMU en `-nographic`, envía comandos X11 directo al host (ver `references/termux-x11.md`).
+- **Package:** `pkg install termux-docker-qemu` (desde ivam3/termux-packages, v1.0.0)
+- **Qué es:** Virtualizador multi-SO x86_64 con QEMU: perfiles `alpine`, `ubuntu` (24.04 LTS), `kali` (2026.3) y `debian` (13)
+- **Para qué:** Obtener un usuario **root real** (no proot) en Android no rooteado y correr Docker dentro del invitado
+- **Cómo funciona:** QEMU emula x86_64 por software (TCG, sin KVM); las imágenes cloud se aprovisionan solas con cloud-init (usuario, contraseña aleatoria, clave SSH, red y Docker)
+- **Docker dentro:** `guest-init.sh` instala `docker.io`, habilita el servicio y añade el usuario al grupo `docker` en el primer arranque
+- **Uso:**
+  - `termux-docker-qemu install <os> [--size GiB] [--force]` — crea y aprovisiona el disco (no arranca)
+  - `termux-docker-qemu <os>` — consola serie; `<os> ssh [cmd]` — SSH por clave
+  - `termux-docker-qemu list | remove <os>` — estado y borrado
+  - `termux-docker-qemu <os> snapshot|snapshots|restore|snapshot-delete` — checkpoints QCOW2
+- **Carpeta compartida:** `~/.local/share/termux-docker-qemu/<os>/termux2<os>` ↔ `/termux2<os>` (9p; Kali y Debian no la tienen porque su kernel cloud no trae los módulos)
+- **Puertos:** SSH `2222+offset`, HTTP `8080+offset`, FTP `2121+offset`, APP `8000+offset`, SOCKS `1080+offset`, VNC `5900+offset` (offset: alpine 0, ubuntu 1, kali 2, debian 3)
+- **Modo gráfico X11:** requiere `pkg install termux-docker-qemu-x11` y la app Termux:X11:
+  - `termux-docker-qemu <os> x11-setup` — instala XFCE dentro del invitado (una sola vez)
+  - `termux-docker-qemu <os> x11 sdl` — ventana con Termux:X11 + `virtio-vga-gl`
+  - `termux-docker-qemu <os> x11 tcp` — puente `socat` TCP:6000 → socket X11 (QEMU en `-nographic`)
+  - `termux-docker-qemu <os> x11 vnc` — VNC en `5900+offset` (no necesita el paquete X11)
 
 ## proroot (reemplazo directo de proot — sin ptrace)
 - **Package:** `pkg install proroot` (desde ivam3/termux-packages)

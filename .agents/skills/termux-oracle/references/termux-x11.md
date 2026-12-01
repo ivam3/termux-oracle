@@ -25,21 +25,34 @@ pkg install termux-x11 termux-desktop-xfce
 
 ## QEMU + termux-x11 (termux-docker-qemu)
 
-Flujo para ejecutar VMs con gráficos vía QEMU + termux-x11:
+Desde la v1.0.0 el lado host vive en el paquete `termux-docker-qemu-x11` (Termux:X11, `socat`, `xdotool`, `xorg-xrandr`, `xfwm4`) y el escritorio se instala dentro del invitado:
+
+```bash
+pkg install termux-docker-qemu-x11
+termux-docker-qemu <os> x11-setup       # XFCE dentro del invitado (una vez)
+termux-docker-qemu <os> ssh 'sudo reboot'
+termux-docker-qemu-x11 start            # abre la app y lanza termux-x11 :0
+```
 
 **1. Display SDL + VirtIO-GPU 3D (virgl)**:
 ```bash
-termux-docker-qemu alpine x11 sdl
+termux-docker-qemu ubuntu x11 sdl
 ```
 Usa `-device virtio-vga-gl` y `-display sdl,gl=on` enviando la aceleración 3D del host a la VM.
 
 **2. Direct X11 TCP Bridge (ultra ligero)**:
 ```bash
-termux-docker-qemu alpine x11 tcp
+termux-docker-qemu ubuntu x11 tcp
 ```
-Inicia `socat` escuchando en TCP 6000 y puenteando a `${PREFIX}/tmp/.X11-unix/X0`. QEMU corre en `-nographic` eliminando el overhead de CPU de framebuffer. En Alpine se ejecuta `source /termux2alpine/x11_env.sh` (`export DISPLAY=${host_ip}:0`).
+Inicia `socat` escuchando en TCP 6000 y puenteando a `${PREFIX}/tmp/.X11-unix/X0`. QEMU corre en `-nographic` eliminando el overhead de CPU de framebuffer. Dentro del invitado se ejecuta `source /termux2<os>/x11_env.sh` (`export DISPLAY=10.0.2.2:0`). En Kali y Debian ese archivo no existe (sin 9p): exporta `DISPLAY=10.0.2.2:0` a mano.
 
-**xfwm4 necesario** — En el host Termux, xfwm4 gestiona las ventanas enviadas por Alpine o la ventana SDL.
+**3. VNC (sin Termux:X11)**:
+```bash
+termux-docker-qemu ubuntu x11 vnc
+```
+QEMU sirve el framebuffer del invitado en `127.0.0.1:5900+offset`; no necesita el paquete X11 ni la app.
+
+**xfwm4 necesario** — En el host Termux, xfwm4 gestiona las ventanas enviadas por el invitado o la ventana SDL.
 
 **Resolución:** En modo SDL, se detecta dinámicamente con `xrandr` y se pasa a `-device virtio-vga-gl,xres=<ANCHO>,yres=<ALTO>`.
 
