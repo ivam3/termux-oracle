@@ -41,7 +41,7 @@ termux-docker-qemu --version   # 1.0.0
 termux-docker-qemu list
 ```
 
-El `postinst` **no descarga ninguna imagen**: solo deja el launcher y sus recursos en `$PREFIX/share/termux-docker-qemu` (`guest-init.sh`, `x11-setup.sh`, `ashrc.sh`, `answerfile.alpine`) e instala el script `fixer` para reparaciones. Cada VM se crea de forma explícita con `install`, así que `pkg upgrade` nunca borra ni reinicia un invitado existente.
+El `postinst` **no descarga ninguna imagen**: solo deja el launcher y sus recursos en `$PREFIX/share/termux-docker-qemu` (`guest-init.sh`, `x11-setup.sh`, `ashrc.sh`, `answerfile.alpine` y el README) e instala el script `fixer` para reparaciones. Cada VM se crea de forma explícita con `install`, así que `pkg upgrade` nunca borra ni reinicia un invitado existente.
 
 Las dependencias son `openssh`, `wget`, `curl`, `ca-certificates`, `procps`, `coreutils`, `qemu-utils`, `qemu-common`, `qemu-system-x86-64`, `busybox`, `tar` y `xz-utils`. El modo gráfico del lado del host vive en un paquete aparte (ver `termux-docker-qemu-x11.md`):
 
@@ -78,7 +78,7 @@ termux-docker-qemu install debian
 
 `install` crea el `.qcow2` (30 GiB por defecto, mínimo 8; si la imagen del fabricante es mayor se respeta su tamaño) y provisiona el sistema. En los perfiles cloud (Ubuntu, Kali y Debian) el disco parte de la imagen oficial y se configura solo con **cloud-init**: usuario, contraseña aleatoria, clave SSH, `sudo` sin contraseña, red y Docker. El primer arranque tarda **entre 10 y 25 minutos** porque instala Docker dentro del invitado.
 
-`install` **no arranca el sistema ya instalado**: si el disco existe y no se pasa `--force`, solo avisa y termina con código 0. `--force` borra disco, marcador `.provisioned` y `known_hosts`, pero reutiliza la imagen cacheada (`--no-verify` omite la comprobación de checksum de esa descarga).
+`install` **no deja la VM en marcha**: la enciende para aprovisionar y la apaga al terminar. Si el disco ya existe y no se pasa `--force`, solo avisa y termina con código 0. `--force` borra disco, marcador `.provisioned` y `known_hosts`, pero reutiliza la imagen cacheada (`--no-verify` omite la comprobación de checksum de esa descarga).
 
 ### Arrancar y entrar
 
@@ -131,7 +131,7 @@ Para facilitar la transferencia de scripts, exploits, diccionarios de contraseñ
 * **Tag de montaje**: `termux2<os>`; dentro del invitado aparece como `/termux2<os>` (por ejemplo `/termux2ubuntu`).
 * **Cómo se usa**: todo archivo que deposites en la ruta anterior se ve reflejado al instante dentro de la VM, sin servidores de red externos.
 * **Montaje**: `-virtfs local,path=<dir>,mount_tag=termux2<os>,security_model=none,fmode=0666,dmode=0777,multidevs=remap`. `security_model=passthrough` falla en Android (el `chown` por fichero devuelve `EPERM` al escribir) y el umask `0077` de Termux deja el export en `0700`, por eso el launcher fuerza `chmod 777` al directorio.
-* **Tamaño de consola**: el launcher escribe `screen.txt` en esa carpeta en cada arranque y el invitado aplica `stty rows/columns` al iniciar sesión.
+* **Tamaño de consola**: el launcher escribe `screen.txt` en esa carpeta en cada arranque con terminal (si hay TTY) y el invitado aplica `stty rows/columns` al iniciar sesión.
 
 > **Kali y Debian no tienen carpeta compartida:** sus kernels cloud no incluyen los módulos 9p, así que `/termux2kali` y `/termux2debian` no se montan y tampoco se aplica el `stty`. Para pasar archivos usa `scp -P 2224` (Kali) o `scp -P 2225` (Debian), o instala `linux-image-amd64` dentro del invitado.
 
@@ -139,7 +139,7 @@ Para facilitar la transferencia de scripts, exploits, diccionarios de contraseñ
 
 ## 🔐 6. Acceso SSH y Credenciales
 
-La llave es **por dispositivo**: no viene incluida en el paquete ni se comparte entre usuarios. El launcher la crea en el primer uso (ed25519 sin passphrase en `~/.ssh/id_termux_qemu`, configurable con `QEMU_SSH_KEY`) y solo imprime la mitad pública.
+La llave es **por dispositivo**: no viene incluida en el paquete ni se comparte entre usuarios. El launcher la crea en el primer uso (ed25519 sin passphrase en `~/.ssh/id_termux_qemu`, configurable con `QEMU_SSH_KEY`) y nunca imprime la clave privada (solo la pública y, en cloud, las credenciales).
 
 Las credenciales de cada invitado cloud se guardan en `~/.local/share/termux-docker-qemu/<os>/credentials.txt` (modo `600`) y se imprimen al final del `install`:
 
@@ -212,7 +212,7 @@ termux-docker-qemu ubuntu x11 tcp        # puente X11 por socat (el más ligero)
 
 ## 🔄 9. Actualizaciones, Persistencia e Instantáneas
 
-* **Actualizar sin perder datos**: el `prerm` no borra nada y el `postinst` detecta un `*.qcow2` existente y sale con *"Existing data was not modified"*. Para volver a ver los menús: `TERMUX_DOCKER_QEMU_REINSTALL=1 pkg reinstall termux-docker-qemu`. Para empezar de cero, borra el disco a mano o usa `remove <os>`.
+* **Actualizar sin perder datos**: `prerm` y `postrm` no borran nada, y el `postinst` no toca discos existentes: si encuentra un `*.qcow2`, avisa *"Existing VM found: <os>"* y sigue sin modificar nada. Para que el propio `pkg` aprovisione un perfil sin preguntas: `TERMUX_DOCKER_QEMU_OS=ubuntu pkg reinstall termux-docker-qemu`. Para empezar de cero, usa `remove <os>`.
 * **Instantáneas**: checkpoints internos de QCOW2 que solo guardan los bloques modificados. La VM debe estar detenida.
 
 ```bash

@@ -16,7 +16,7 @@ En Termux no se puede ejecutar Docker directamente (requiere kernel features no 
 - **Cómo funciona:** QEMU emula x86_64 por software (TCG, sin KVM); las imágenes cloud se aprovisionan solas con cloud-init (usuario, contraseña aleatoria, clave SSH, red y Docker)
 - **Docker dentro:** `guest-init.sh` instala `docker.io`, habilita el servicio y añade el usuario al grupo `docker` en el primer arranque
 - **Uso:**
-  - `termux-docker-qemu install <os> [--size GiB] [--force]` — crea y aprovisiona el disco (no arranca)
+  - `termux-docker-qemu install <os> [--size GiB] [--force]` — crea y aprovisiona el disco (enciende y apaga la VM; no la deja en marcha)
   - `termux-docker-qemu <os>` — consola serie; `<os> ssh [cmd]` — SSH por clave
   - `termux-docker-qemu list | remove <os>` — estado y borrado
   - `termux-docker-qemu <os> snapshot|snapshots|restore|snapshot-delete` — checkpoints QCOW2
